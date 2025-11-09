@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Abhishek Agrawal - https://www.linkedin.com/in/abhishekagrawal03">
+    <meta name="description" content="AI Capability Maturity Framework - Enterprise AI Maturity Model by Abhishek Agrawal">
+    <title>AI Capability Maturity Framework</title>
+    <!-- Framework created by Abhishek Agrawal: https://www.linkedin.com/in/abhishekagrawal03 -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: clamp(20px, 4vw, 28px);
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            font-size: clamp(12px, 2.5vw, 16px);
+            opacity: 0.95;
+            font-weight: 300;
+            padding: 0 10px;
+        }
+        
+        .edit-mode-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: clamp(10px, 2vw, 13px);
+            transition: all 0.3s ease;
+        }
+        
+        .edit-mode-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .edit-mode-toggle.active {
+            background: #2ecc71;
+            border-color: #2ecc71;
+        }
+        
+        .last-saved {
+            margin-top: 10px;
+            font-size: clamp(9px, 1.8vw, 11px);
+            opacity: 0.8;
+            font-style: italic;
+        }
+        
+        .toolbar {
+            display: none;
+            background: #34495e;
+            padding: 12px;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #2c3e50;
+            overflow-x: auto;
+        }
+        
+        .toolbar.active {
+            display: flex;
+        }
+        
+        .toolbar-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .toolbar-label {
+            color: white;
+            font-size: clamp(10px, 2vw, 12px);
+            font-weight: 600;
+            margin-right: 3px;
+        }
+        
+        .toolbar button, .toolbar input[type="color"] {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: clamp(10px, 2vw, 12px);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .toolbar button {
+            background: #ecf0f1;
+            color: #2c3e50;
+            white-space: nowrap;
+        }
+        
+        .toolbar button:hover {
+            background: #bdc3c7;
+        }
+        
+        .toolbar input[type="color"] {
+            width: 35px;
+            height: 32px;
+            padding: 2px;
+            cursor: pointer;
+        }
+        
+        .save-btn {
+            background: #2ecc71 !important;
+            color: white !important;
+            margin-left: auto;
+        }
+        
+        .save-btn:hover {
+            background: #27ae60 !important;
+        }
+
+        .legend-container {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            margin: 0;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .legend-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: clamp(12px, 2.5vw, 14px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: clamp(10px, 2vw, 12px);
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 3px;
+            border: 1px solid #ccc;
+            flex-shrink: 0;
+        }
+
+        .legend-achieved { background: #d4edda; }
+        .legend-not-target { background: #f8d7da; }
+        .legend-future { background: #fff3cd; }
+        
+        .matrix-container {
+            padding: 20px 10px;
+            position: relative;
+            overflow-x: auto;
+        }
+        
+        .arrow-overlay {
+            position: absolute;
+            left: 5%;
+            bottom: 5%;
+            right: 0;
+            top: 160px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .arrow-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .arrow-label {
+            position: absolute;
+            top: 35%;
+            right: 15%;
+            font-size: clamp(11px, 2vw, 13px);
+            font-weight: 700;
+            color: #c0392b;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 2px solid #e74c3c;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            white-space: nowrap;
+            z-index: 5;
+        }
+        
+        .compliance-band {
+            position: absolute;
+            left: calc(clamp(120px, 20vw, 200px) + 40%);
+            right: 5px;
+            top: 160px;
+            bottom: 5%;
+            background: rgba(46, 204, 113, 0.08);
+            border: 2px dashed #27ae60;
+            border-radius: 8px;
+            z-index: 0;
+        }
+        
+        .compliance-label {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #27ae60;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: clamp(9px, 1.5vw, 11px);
+            font-weight: 600;
+            white-space: nowrap;
+            z-index: 10;
+        }
+        
+        .matrix-wrapper {
+            position: relative;
+            z-index: 2;
+            overflow-x: auto;
+            min-width: 600px;
+        }
+        
+        .axis-labels {
+            display: flex;
+            margin-bottom: 15px;
+            padding-left: clamp(120px, 20vw, 200px);
+            min-width: 600px;
+        }
+        
+        .maturity-level {
+            flex: 1;
+            text-align: center;
+            font-weight: 600;
+            font-size: clamp(10px, 1.8vw, 13px);
+            color: #2c3e50;
+            padding: 8px 3px;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .tier {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            min-width: 600px;
+        }
+        
+        .tier-header {
+            padding: 12px 15px;
+            font-weight: 700;
+            font-size: clamp(12px, 2.5vw, 15px);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+        
+        .tier-header:hover {
+            opacity: 0.9;
+        }
+        
+        .tier1 .tier-header {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+        
+        .tier2 .tier-header {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        }
+        
+        .tier3 .tier-header {
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+        }
+        
+        .collapse-icon {
+            margin-left: auto;
+            font-size: clamp(16px, 3vw, 20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .tier.collapsed .collapse-icon {
+            transform: rotate(-90deg);
+        }
+        
+        .tier-content {
+            max-height: 3000px;
+            overflow: hidden;
+            transition: max-height 0.4s ease, opacity 0.3s ease;
+            opacity: 1;
+        }
+        
+        .tier.collapsed .tier-content {
+            max-height: 0;
+            opacity: 0;
+        }
+        
+        .capability-row {
+            display: flex;
+            border-bottom: 1px solid #ecf0f1;
+            background: white;
+        }
+        
+        .capability-row:last-child {
+            border-bottom: none;
+        }
+        
+        .tier1 .capability-row {
+            background: rgba(52, 152, 219, 0.02);
+        }
+        
+        .tier2 .capability-row {
+            background: rgba(46, 204, 113, 0.02);
+        }
+        
+        .tier3 .capability-row {
+            background: rgba(230, 126, 34, 0.02);
+        }
+        
+        .capability-name {
+            width: clamp(120px, 20vw, 200px);
+            padding: 15px 10px;
+            font-weight: 600;
+            font-size: clamp(11px, 2vw, 13px);
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-right: 2px solid #ecf0f1;
+            flex-shrink: 0;
+        }
+        
+        .icon {
+            font-size: clamp(16px, 3vw, 20px);
+            opacity: 0.8;
+        }
+        
+        .maturity-cells {
+            display: flex;
+            flex: 1;
+        }
+        
+        .cell {
+            flex: 1;
+            padding: 12px 8px;
+            font-size: clamp(9px, 1.8vw, 11px);
+            line-height: 1.4;
+            color: #34495e;
+            border-right: 1px solid #ecf0f1;
+            position: relative;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .cell:last-child {
+            border-right: none;
+        }
+        
+        .cell:hover {
+            transform: scale(1.01);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .cell.editable {
+            cursor: pointer;
+            outline: 2px dashed transparent;
+        }
+        
+        .cell.editable:hover {
+            outline-color: #3498db;
+            background: rgba(52, 152, 219, 0.05);
+        }
+        
+        .cell.selected {
+            outline: 2px solid #3498db;
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .cell[contenteditable="true"] {
+            outline: 2px solid #2ecc71;
+        }
+        
+        .level-indicator {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: clamp(8px, 1.5vw, 9px);
+            font-weight: 700;
+        }
+        
+        .cell:nth-child(1) .level-indicator { background: #f7dc6f; color: #34495e; }
+        .cell:nth-child(2) .level-indicator { background: #aed6f1; color: #34495e; }
+        .cell:nth-child(3) .level-indicator { background: #5dade2; }
+        .cell:nth-child(4) .level-indicator { background: #2980b9; }
+        .cell:nth-child(5) .level-indicator { background: #1a4d7a; }
+        
+        .maturity-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 20px;
+            border-radius: 4px;
+        }
+        
+        .maturity-note-title {
+            font-weight: 700;
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: clamp(11px, 2.2vw, 13px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .maturity-note-text {
+            color: #856404;
+            font-size: clamp(10px, 2vw, 12px);
+            line-height: 1.6;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            border-top: 3px solid #3498db;
+        }
+        
+        .footer-author {
+            text-align: center;
+            padding: 15px;
+            background: #e8f4f8;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: clamp(11px, 2vw, 13px);
+        }
+
+        .footer-author-name {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .footer-author-link {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-author-link:hover {
+            text-decoration: underline;
+            color: #2980b9;
+        }
+
+        .view-counter {
+            text-align: center;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: clamp(10px, 1.8vw, 12px);
+            color: #7f8c8d;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .view-counter-number {
+            font-weight: 700;
+            color: #3498db;
+            font-size: clamp(11px, 2vw, 14px);
+        }
+        
+        .footer-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: clamp(11px, 2.2vw, 13px);
+        }
+        
+        .footer-text {
+            color: #7f8c8d;
+            font-size: clamp(10px, 2vw, 12px);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .footer-guidance {
+            background: #e8f4f8;
+            border-left: 3px solid #3498db;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+
+        .footer-guidance-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            font-size: clamp(10px, 2vw, 12px);
+        }
+
+        .footer-guidance-text {
+            color: #34495e;
+            font-size: clamp(9px, 1.8vw, 11px);
+            line-height: 1.5;
+        }
+
+        .footer-references {
+            background: #f0f3f7;
+            border-left: 3px solid #6c757d;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+
+        .footer-references-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: clamp(10px, 2vw, 12px);
+        }
+
+        .footer-references ul {
+            margin-left: 20px;
+            color: #34495e;
+            font-size: clamp(9px, 1.8vw, 11px);
+            line-height: 1.8;
+        }
+
+        .footer-references a {
+            color: #3498db;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .footer-references a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-disclaimer {
+            background: #fff8e1;
+            border-left: 3px solid #ff9800;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+
+        .footer-disclaimer-title {
+            font-weight: 700;
+            color: #663c00;
+            margin-bottom: 6px;
+            font-size: clamp(10px, 2vw, 12px);
+        }
+
+        .footer-disclaimer-text {
+            color: #663c00;
+            font-size: clamp(9px, 1.8vw, 10px);
+            line-height: 1.5;
+        }
+        
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .strikethrough {
+            text-decoration: line-through;
+        }
+
+        @media (max-width: 767px) {
+            .matrix-container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 15px 10px;
+            }
+            
+            .edit-mode-toggle {
+                position: static;
+                display: block;
+                margin: 10px auto 0;
+                width: fit-content;
+            }
+
+            .last-saved {
+                margin-top: 8px;
+            }
+
+            .toolbar {
+                padding: 8px;
+                gap: 6px;
+            }
+
+            .legend-container {
+                padding: 12px 15px;
+            }
+
+            .legend-items {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="edit-mode-toggle" onclick="toggleEditMode()">✏️ Edit Mode</button>
+            <h1>AI Capability Maturity Framework</h1>
+            <p>A structured pathway from foundational readiness to adaptive, responsible AI ecosystems</p>
+            <div class="last-saved" id="lastSaved">Never saved</div>
+        </div>
+        
+        <div class="toolbar" id="toolbar">
+            <div class="toolbar-group">
+                <span class="toolbar-label">Text:</span>
+                <input type="color" id="textColor" value="#34495e" title="Text Color">
+                <button onclick="applyStrikethrough()">Strike</button>
+            </div>
+            <div class="toolbar-group">
+                <span class="toolbar-label">Cell:</span>
+                <button onclick="setStatusColor('achieved')">✓ Achieved</button>
+                <button onclick="setStatusColor('not-target')">✗ Not Target</button>
+                <button onclick="setStatusColor('future')">→ Future</button>
+                <button onclick="clearFormatting()">Clear</button>
+            </div>
+            <button class="save-btn" onclick="saveChanges()">💾 Save</button>
+        </div>
+
+        <div class="legend-container">
+            <div class="legend-title">
+                <span>📊</span>
+                <span>Status Legend</span>
+            </div>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-color legend-achieved"></div>
+                    <span><strong>Achieved / Current State:</strong> Capabilities already in place</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-not-target"></div>
+                    <span><strong>Not a Target:</strong> Not aligned with strategy or not planned</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-future"></div>
+                    <span><strong>Future Target:</strong> Planned capability (add target Q/Year in cell text)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="maturity-note">
+            <div class="maturity-note-title">
+                <span>⚠️</span>
+                <span>Strategic Maturity Guidance</span>
+            </div>
+            <div class="maturity-note-text">
+                <strong>Higher maturity levels are not always the goal.</strong> L3-L4 may be optimal for most mid-sized enterprises through 2027. Advanced capabilities (L4-L5) like multi-cloud optimization, autonomous agents, and adaptive AI fabrics are aspirational and should align with your organization's strategic objectives, resources, and realistic timelines. Assess each capability independently based on business value and feasibility.
+                <br><br>
+                <strong>Note:</strong> Consider hybrid/on-prem realities in infrastructure assessments for realistic adoption. Many enterprises operate in mixed environments requiring careful integration planning.
+            </div>
+        </div>
+        
+        <div class="matrix-container">
+            <div class="compliance-band">
+                <div class="compliance-label">Responsible AI, Governance, Auditability, Bias Mitigation, Explainability</div>
+            </div>
+            
+            <div class="arrow-overlay">
+                <svg class="arrow-line" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#e74c3c" />
+                        </marker>
+                    </defs>
+                    <line x1="2" y1="98" x2="98" y2="2" stroke="#e74c3c" stroke-width="0.5" marker-end="url(#arrowhead)" stroke-dasharray="2,2" opacity="0.6"/>
+                </svg>
+                <div class="arrow-label">↑ Increasing Business Value, Automation, and Impact</div>
+            </div>
+            
+            <div class="matrix-wrapper">
+                <div class="axis-labels">
+                    <div class="maturity-level">L1<br>Ad Hoc /<br>Experimental</div>
+                    <div class="maturity-level">L2<br>Emerging /<br>Structured</div>
+                    <div class="maturity-level">L3<br>Defined /<br>Scalable</div>
+                    <div class="maturity-level">L4<br>Integrated /<br>Optimized</div>
+                    <div class="maturity-level">L5<br>Aspirational &<br>Visionary</div>
+                </div>
+                
+                <!-- Tier 3: Advanced AI Ecosystems - TOP -->
+                <div class="tier tier3">
+                    <div class="tier-header" onclick="toggleTier(this)">
+                        <span>🟧</span>
+                        <span>Tier 3 – Advanced AI Ecosystems</span>
+                        <span class="collapse-icon">▼</span>
+                    </div>
+                    
+                    <div class="tier-content">
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">🔒</span>
+                                <span>AI Security & Resilience</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t3-security-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Basic access controls and firewalls for AI systems</span>
+                                </div>
+                                <div class="cell" data-cell="t3-security-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Threat detection tools integrated with AI pipelines</span>
+                                </div>
+                                <div class="cell" data-cell="t3-security-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>Risk assessments and bias audits in ML models</span>
+                                </div>
+                                <div class="cell" data-cell="t3-security-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>System hardening with automated vulnerability scanning</span>
+                                </div>
+                                <div class="cell" data-cell="t3-security-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Advanced defense with AI-driven threat prediction and zero-trust architecture</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">🔗</span>
+                                <span>Multi-agent Orchestration</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t3-agents-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Single-tool agent experiments</span>
+                                </div>
+                                <div class="cell" data-cell="t3-agents-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Multi-tool agent workflows</span>
+                                </div>
+                                <div class="cell" data-cell="t3-agents-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>Enterprise AI orchestration platform (MCP/A2A)</span>
+                                </div>
+                                <div class="cell" data-cell="t3-agents-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>Multi-agent collaboration with governance</span>
+                                </div>
+                                <div class="cell" data-cell="t3-agents-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Autonomous, context-aware tool selection with ethical oversight</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tier 2: Core AI Enablement - MIDDLE -->
+                <div class="tier tier2">
+                    <div class="tier-header" onclick="toggleTier(this)">
+                        <span>🟩</span>
+                        <span>Tier 2 – Core AI Enablement</span>
+                        <span class="collapse-icon">▼</span>
+                    </div>
+                    
+                    <div class="tier-content">
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">🤖</span>
+                                <span>ML Ops</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t2-mlops-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Manual deploys</span>
+                                </div>
+                                <div class="cell" data-cell="t2-mlops-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Basic tracking</span>
+                                </div>
+                                <div class="cell" data-cell="t2-mlops-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>CI/CD pipelines, model registry</span>
+                                </div>
+                                <div class="cell" data-cell="t2-mlops-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>Automated retraining, drift detection</span>
+                                </div>
+                                <div class="cell" data-cell="t2-mlops-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Self-optimizing, auditable ML lifecycle</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">✨</span>
+                                <span>Generative & Agentic AI</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t2-genai-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Testing LLM capabilities via APIs</span>
+                                </div>
+                                <div class="cell" data-cell="t2-genai-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Repeatable AI use cases, basic UI integration</span>
+                                </div>
+                                <div class="cell" data-cell="t2-genai-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>Context-grounded enterprise apps leveraging RAG</span>
+                                </div>
+                                <div class="cell" data-cell="t2-genai-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>AI-powered business processes</span>
+                                </div>
+                                <div class="cell" data-cell="t2-genai-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Context-aware, governed AI agents</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">🎯</span>
+                                <span>Fine-Tuning Custom Models</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t2-finetune-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Base models only</span>
+                                </div>
+                                <div class="cell" data-cell="t2-finetune-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Prompt tuning</span>
+                                </div>
+                                <div class="cell" data-cell="t2-finetune-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>Domain-specific fine-tuning</span>
+                                </div>
+                                <div class="cell" data-cell="t2-finetune-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>Continuous evaluation loops</span>
+                                </div>
+                                <div class="cell" data-cell="t2-finetune-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Adaptive, bias-checked models</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">📊</span>
+                                <span>ML / Regression Models</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t2-mlregression-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Manual model development</span>
+                                </div>
+                                <div class="cell" data-cell="t2-mlregression-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Repeatable training pipelines</span>
+                                </div>
+                                <div class="cell" data-cell="t2-mlregression-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>Automated feature engineering</span>
+                                </div>
+                                <div class="cell" data-cell="t2-mlregression-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>Real-time inference at scale</span>
+                                </div>
+                                <div class="cell" data-cell="t2-mlregression-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Self-adapting predictive models</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tier 1: Foundation - BOTTOM -->
+                <div class="tier tier1">
+                    <div class="tier-header" onclick="toggleTier(this)">
+                        <span>🟦</span>
+                        <span>Tier 1 – Foundational Readiness</span>
+                        <span class="collapse-icon">▼</span>
+                    </div>
+                    
+                    <div class="tier-content">
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">🛡️</span>
+                                <span>AI Governance, Risk & Responsible AI</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t1-governance-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>No formal AI governance; reactive risk management</span>
+                                </div>
+                                <div class="cell" data-cell="t1-governance-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Basic AI policies and risk registers established</span>
+                                </div>
+                                <div class="cell" data-cell="t1-governance-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>AI governance framework with risk classification and model cards</span>
+                                </div>
+                                <div class="cell" data-cell="t1-governance-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>Automated risk monitoring with compliance gates</span>
+                                </div>
+                                <div class="cell" data-cell="t1-governance-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Proactive AI ethics council with real-time risk mitigation and regulatory intelligence</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">⚙️</span>
+                                <span>DevOps</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t1-devops-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Manual releases</span>
+                                </div>
+                                <div class="cell" data-cell="t1-devops-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Pipeline setup</span>
+                                </div>
+                                <div class="cell" data-cell="t1-devops-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>CI/CD integration</span>
+                                </div>
+                                <div class="cell" data-cell="t1-devops-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>Compliance gates</span>
+                                </div>
+                                <div class="cell" data-cell="t1-devops-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Predictive, AI-assisted ops</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">👥</span>
+                                <span>People Ops</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t1-people-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Low AI literacy</span>
+                                </div>
+                                <div class="cell" data-cell="t1-people-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Foundational upskilling</span>
+                                </div>
+                                <div class="cell" data-cell="t1-people-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>Role-based enablement, CoE setup</span>
+                                </div>
+                                <div class="cell" data-cell="t1-people-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>Enterprise AI adoption culture</span>
+                                </div>
+                                <div class="cell" data-cell="t1-people-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Continuous learning & ethical mindset</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">☁️</span>
+                                <span>Cloud/Hybrid Ops</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t1-cloud-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Manual infra setup</span>
+                                </div>
+                                <div class="cell" data-cell="t1-cloud-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Basic automation for cloud/on-prem hybrids</span>
+                                </div>
+                                <div class="cell" data-cell="t1-cloud-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>Standardized IaC with legacy system APIs</span>
+                                </div>
+                                <div class="cell" data-cell="t1-cloud-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>Optimized multi-cloud/hybrid with legacy integration</span>
+                                </div>
+                                <div class="cell" data-cell="t1-cloud-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Self-healing, predictive infra</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="capability-row">
+                            <div class="capability-name">
+                                <span class="icon">🗄️</span>
+                                <span>Data & Governance</span>
+                            </div>
+                            <div class="maturity-cells">
+                                <div class="cell" data-cell="t1-data-l1">
+                                    <span class="level-indicator">L1</span>
+                                    <span>Disconnected silos</span>
+                                </div>
+                                <div class="cell" data-cell="t1-data-l2">
+                                    <span class="level-indicator">L2</span>
+                                    <span>Basic cataloging & policies</span>
+                                </div>
+                                <div class="cell" data-cell="t1-data-l3">
+                                    <span class="level-indicator">L3</span>
+                                    <span>Central data hub with access control</span>
+                                </div>
+                                <div class="cell" data-cell="t1-data-l4">
+                                    <span class="level-indicator">L4</span>
+                                    <span>Automated governance across hybrid environments</span>
+                                </div>
+                                <div class="cell" data-cell="t1-data-l5">
+                                    <span class="level-indicator">L5</span>
+                                    <span>Adaptive, policy-aware data fabric</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <!-- Author: Abhishek Agrawal - https://www.linkedin.com/in/abhishekagrawal03 -->
+            <div class="footer-author">
+                <div class="footer-author-name">Author: Abhishek Agrawal</div>
+                <div>
+                    <span style="color: #7f8c8d;">Contact: </span>
+                    <a href="https://www.linkedin.com/in/abhishekagrawal03" target="_blank" class="footer-author-link">LinkedIn Profile</a>
+                </div>
+            </div>
+
+            <div class="footer-title">Compliance & Ethics Alignment</div>
+            <div class="footer-text">
+                This model aligns with enterprise data governance policies, Responsible AI principles, NIST AI RMF, and regional regulations (EU AI Act, etc.). All advanced stages embed bias detection, human oversight, and explainability checkpoints.
+            </div>
+
+            <div class="footer-guidance">
+                <div class="footer-guidance-title">📝 Guidance for Capability Owners</div>
+                <div class="footer-guidance-text">
+                    <strong>How to use this model:</strong><br>
+                    1. Enable "Edit Mode" to modify cell content and formatting<br>
+                    2. Review each capability row for your domain<br>
+                    3. Double-click cells to edit milestone descriptions as needed<br>
+                    4. Apply status colors: Green (achieved), Red (not a target), Yellow (future target)<br>
+                    5. <strong>For future targets:</strong> Add target timeline in cell text (e.g., "Q2 2025" or "Q4 2026")<br>
+                    6. Click "Save Changes" to preserve your updates locally<br>
+                    <br>
+                    <em>Example: Change "Multi-cloud optimization" to "Multi-cloud optimization [Q3 2026]" and apply yellow background</em>
+                </div>
+            </div>
+
+            <div class="footer-references">
+                <div class="footer-references-title">📚 Additional Reading</div>
+                <ul>
+                    <li><a href="https://www.zendata.dev/post/ai-metrics-101-measuring-the-effectiveness-of-your-ai-governance-program" target="_blank">AI Metrics 101: Measuring AI Governance Program Effectiveness</a></li>
+                    <li><a href="https://www.federalregister.gov/documents/2023/11/01/2023-24283/safe-secure-and-trustworthy-development-and-use-of-artificial-intelligence" target="_blank">Executive Order on Safe, Secure AI Development</a></li>
+                    <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf" target="_blank">NIST AI Risk Management Framework</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-disclaimer">
+                <div class="footer-disclaimer-title">⚖️ Legal Disclaimer</div>
+                <div class="footer-disclaimer-text">
+                    This AI Capability Stack represents a personal mental framework for assessing organizational AI maturity developed by the author. It is provided for informational and educational purposes only. This framework does not constitute legal, compliance, or professional advice. Users are solely responsible for verifying all legal requirements, regulatory obligations, and compliance standards specific to their jurisdiction, industry, and organizational context. The author makes no warranties or representations regarding the completeness, accuracy, or applicability of this framework to any particular situation. Always consult with qualified legal and compliance professionals before making decisions based on this framework.
+                </div>
+            </div>
+
+            <div class="view-counter">
+                <div>Page Views: <span class="view-counter-number" id="viewCount">Loading...</span></div>
+                <div style="font-size: 9px; margin-top: 5px; opacity: 0.7;">Tracked via GitHub Pages</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // AI Capability Stack Framework
+        // Created by: Abhishek Agrawal
+        // Contact: https://www.linkedin.com/in/abhishekagrawal03
+        
+        let editMode = false;
+        let selectedCell = null;
+        let cellData = {};
+
+        const statusColors = {
+            'achieved': '#d4edda',
+            'not-target': '#f8d7da',
+            'future': '#fff3cd'
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedData();
+            updateViewCount();
+        });
+
+        function toggleEditMode() {
+            editMode = !editMode;
+            const toggle = document.querySelector('.edit-mode-toggle');
+            const toolbar = document.getElementById('toolbar');
+            const cells = document.querySelectorAll('.cell');
+            
+            if (editMode) {
+                toggle.classList.add('active');
+                toggle.textContent = '✓ Edit Mode Active';
+                toolbar.classList.add('active');
+                cells.forEach(cell => {
+                    cell.classList.add('editable');
+                    cell.addEventListener('click', selectCell);
+                });
+            } else {
+                toggle.classList.remove('active');
+                toggle.textContent = '✏️ Edit Mode';
+                toolbar.classList.remove('active');
+                cells.forEach(cell => {
+                    cell.classList.remove('editable', 'selected');
+                    cell.removeEventListener('click', selectCell);
+                    cell.contentEditable = false;
+                });
+                selectedCell = null;
+            }
+        }
+
+        function selectCell(e) {
+            if (!editMode) return;
+            
+            if (selectedCell) {
+                selectedCell.classList.remove('selected');
+            }
+            
+            const cell = e.currentTarget;
+            cell.classList.add('selected');
+            selectedCell = cell;
+            
+            cell.addEventListener('dblclick', () => {
+                cell.contentEditable = true;
+                const span = cell.querySelector('span:last-child');
+                if (span) {
+                    const range = document.createRange();
+                    const sel = window.getSelection();
+                    range.selectNodeContents(span);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+            });
+        }
+
+        function setStatusColor(status) {
+            if (!selectedCell) {
+                alert('Please select a cell first by clicking on it');
+                return;
+            }
+            selectedCell.style.backgroundColor = statusColors[status];
+        }
+
+        function applyStrikethrough() {
+            if (!selectedCell) {
+                alert('Please select a cell first');
+                return;
+            }
+            const span = selectedCell.querySelector('span:last-child');
+            if (span) {
+                span.classList.toggle('strikethrough');
+            }
+        }
+
+        function clearFormatting() {
+            if (!selectedCell) {
+                alert('Please select a cell first');
+                return;
+            }
+            selectedCell.style.backgroundColor = '';
+            selectedCell.style.color = '';
+            const span = selectedCell.querySelector('span:last-child');
+            if (span) {
+                span.classList.remove('strikethrough');
+                span.style.color = '';
+            }
+        }
+
+        document.getElementById('textColor').addEventListener('input', (e) => {
+            if (!selectedCell) return;
+            const span = selectedCell.querySelector('span:last-child');
+            if (span) {
+                span.style.color = e.target.value;
+            }
+        });
+
+        function saveChanges() {
+            const cells = document.querySelectorAll('.cell[data-cell]');
+            cellData = {};
+            
+            cells.forEach(cell => {
+                const id = cell.getAttribute('data-cell');
+                const span = cell.querySelector('span:last-child');
+                cellData[id] = {
+                    text: span ? span.textContent : '',
+                    textColor: span ? span.style.color : '',
+                    bgColor: cell.style.backgroundColor || '',
+                    strikethrough: span ? span.classList.contains('strikethrough') : false
+                };
+            });
+            
+            localStorage.setItem('aiCapabilityStackData', JSON.stringify(cellData));
+            
+            const now = new Date();
+            const timestamp = `Last saved: ${now.toLocaleString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric',
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit',
+                timeZoneName: 'short'
+            })}`;
+            localStorage.setItem('aiCapabilityStackTimestamp', timestamp);
+            document.getElementById('lastSaved').textContent = timestamp;
+            
+            alert('Changes saved successfully!');
+        }
+
+        function loadSavedData() {
+            const saved = localStorage.getItem('aiCapabilityStackData');
+            if (!saved) return;
+            
+            try {
+                cellData = JSON.parse(saved);
+                const cells = document.querySelectorAll('.cell[data-cell]');
+                
+                cells.forEach(cell => {
+                    const id = cell.getAttribute('data-cell');
+                    if (cellData[id]) {
+                        const data = cellData[id];
+                        const span = cell.querySelector('span:last-child');
+                        
+                        if (span && data.text) {
+                            span.textContent = data.text;
+                        }
+                        if (data.textColor && span) {
+                            span.style.color = data.textColor;
+                        }
+                        if (data.bgColor) {
+                            cell.style.backgroundColor = data.bgColor;
+                        }
+                        if (data.strikethrough && span) {
+                            span.classList.add('strikethrough');
+                        }
+                    }
+                });
+                
+                const savedTime = localStorage.getItem('aiCapabilityStackTimestamp');
+                if (savedTime) {
+                    document.getElementById('lastSaved').textContent = savedTime;
+                }
+            } catch (e) {
+                console.error('Error loading saved data:', e);
+            }
+        }
+
+        function toggleTier(header) {
+            const tier = header.parentElement;
+            tier.classList.toggle('collapsed');
+        }
+
+        // View counter using GitHub API
+        async function updateViewCount() {
+            try {
+                // Using hits.sh as a simple solution (no signup required)
+                // Replace 'yourusername/yourrepo' with your actual GitHub username and repo name
+                const response = await fetch('https://hits.sh/yourusername/yourrepo/ai-capability-stack.count', {
+                    method: 'GET'
+                });
+                
+                if (response.ok) {
+                    const count = await response.text();
+                    document.getElementById('viewCount').textContent = count;
+                } else {
+                    // Fallback: use localStorage for local tracking
+                    const localCount = parseInt(localStorage.getItem('localViewCount') || '0') + 1;
+                    localStorage.setItem('localViewCount', localCount.toString());
+                    document.getElementById('viewCount').textContent = localCount + ' (local)';
+                }
+            } catch (error) {
+                // Fallback: use localStorage for local tracking
+                const localCount = parseInt(localStorage.getItem('localViewCount') || '0') + 1;
+                localStorage.setItem('localViewCount', localCount.toString());
+                document.getElementById('viewCount').textContent = localCount + ' (local)';
+            }
+        }
+    </script>
+</body>
+</html>
